@@ -37,15 +37,8 @@ import Testing
         #expect(AppResolver.outermostApp(in: "/usr/sbin/systemsoundserverd") == nil)
     }
 
-    @Test func settingsOfOlderVersionsStillLoad() throws {
-        let old = #"{"headTracking":false,"immersion":1.1,"preset":"wide","height":0.5,"output":"speakers","isOn":false,"version":2}"#
-        let s = try JSONDecoder().decode(Settings.self, from: Data(old.utf8))
-        #expect(s.immersion == 1.1 && s.output == .speakers && !s.isOn && !s.headTracking)
-        #expect(s.warmth == 0 && s.apps.isEmpty)
-    }
-
     @Test @MainActor func switchingBackRemovesTheChoice() {
-        let model = AppModel(showing: Snapshot(), levels: [], pose: HeadPose())
+        let model = AppModel(showing: Snapshot())
         var app = AudioApp(id: "com.spotify.client", name: "Spotify", path: "/")
         model.setSpatial(false, for: app)
         #expect(model.settings.apps == ["com.spotify.client": false])

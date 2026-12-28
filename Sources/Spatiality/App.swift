@@ -3,7 +3,6 @@
 //
 
 import ServiceManagement
-import SpatialCore
 import SwiftUI
 
 @main
@@ -24,10 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
 
     func applicationDidFinishLaunching(_ notification: Notification) { model.start() }
-    func applicationWillTerminate(_ notification: Notification) {
-        model.saveNow()
-        model.pipeline.shutDown()
-    }
+    func applicationWillTerminate(_ notification: Notification) { model.pipeline.shutDown() }
 }
 
 private struct MenuBarIcon: View {
@@ -41,16 +37,10 @@ private struct MenuBarIcon: View {
         switch model.snapshot.status {
         case .active: "waveform.circle.fill"
         case .needsPermission, .failed: "exclamationmark.circle"
-        case .off: "waveform.slash"
+        case .off, .noHeadphones: "waveform.slash"
         case .ready: "waveform"
         }
     }
-}
-
-/// Changes about 30 times a second, so only the speaker map may observe it.
-final class MeterModel: ObservableObject {
-    @Published fileprivate(set) var levels = [Float](repeating: 0, count: Int(SSA_BED_CHANNELS))
-    @Published fileprivate(set) var pose = HeadPose()
 }
 
 final class AppModel: ObservableObject {
@@ -60,14 +50,12 @@ final class AppModel: ObservableObject {
         didSet {
             guard settings != oldValue else { return }
             pipeline.apply(settings)
-            saveSoon()
+            if let defaults { settings.save(to: defaults) }
         }
     }
 
-    let meters = MeterModel()
     let pipeline = Pipeline()
     private let defaults: UserDefaults?
-    private var pendingSave: DispatchWorkItem?
 
     init(defaults: UserDefaults? = .standard) {
         self.defaults = defaults
@@ -76,45 +64,12 @@ final class AppModel: ObservableObject {
     }
 
     /// A fixed state for tests and screenshots. Saves nothing.
-    convenience init(showing snapshot: Snapshot, levels: [Float], pose: HeadPose) {
+    convenience init(showing snapshot: Snapshot) {
         self.init(defaults: nil)
         self.snapshot = snapshot
-        meters.levels = levels
-        meters.pose = pose
     }
-
-    /// For tests.
-    func show(volume: Double?) { snapshot.volume = volume }
 
     func start() { pipeline.start(settings) }
-
-    /// A slider sends many values a second. Only the last one is worth writing down.
-    private func saveSoon() {
-        pendingSave?.cancel()
-        let item = DispatchWorkItem { [weak self] in self?.saveNow() }
-        pendingSave = item
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: item)
-    }
-
-    func saveNow() {
-        pendingSave?.cancel()
-        if let defaults { settings.save(to: defaults) }
-    }
-
-    /// Called about 30 times a second while the panel is open.
-    func refreshMeters() {
-        pipeline.readMeters { [meters] reading, pose in
-            let peaks: [Float] = reading.map { m in withUnsafeBytes(of: m.bed) { Array($0.bindMemory(to: Float.self)) } }
-                ?? [Float](repeating: 0, count: meters.levels.count)
-            // -48 dB...0 dB -> 0...1, with a slow fall.
-            let levels = zip(meters.levels, peaks).map { old, peak -> Float in
-                let level = max(old * 0.86, min(1, max(0, 1 + 20 * log10(max(peak, 1e-6)) / 48)))
-                return level < 0.01 ? 0 : level
-            }
-            if levels != meters.levels { meters.levels = levels }
-            if pose != meters.pose { meters.pose = pose }
-        }
-    }
 
     var opensAtLogin: Bool {
         get { SMAppService.mainApp.status == .enabled }
@@ -129,11 +84,6 @@ final class AppModel: ObservableObject {
 
     func openPrivacySettings() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AudioCapture")!)
-    }
-
-    func openMusic() {
-        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Music") else { return }
-        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
     }
 
     func setSpatial(_ on: Bool, for app: AudioApp) {

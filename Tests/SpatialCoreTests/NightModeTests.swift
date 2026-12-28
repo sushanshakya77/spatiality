@@ -395,37 +395,3 @@ private final class MainEngine {
         #expect(identical)
     }
 }
-
-// MARK: - Volume and settings
-
-@Suite struct NightSettingsTests {
-    @Test func theVolumeControlDecides() {
-        for (volume, expected) in [(1.0, 0.0), (0.9375, 0), (0.75, 0), (0.625, 8), (0.5, 16), (0.375, 24), (0.1, 24), (0, 24)] {
-            #expect(NightMode.quiet(volume: volume) == expected, "volume \(volume)")
-        }
-        #expect(NightMode.quiet(volume: nil) == 12)
-        #expect(NightMode.quiet(volume: .nan) == 12)
-    }
-
-    @Test func offMeansOffAtEveryVolume() {
-        var s = Settings()
-        for volume in [0, 0.3, 1, nil] { #expect(s.quiet(at: volume) == 0) }
-        s.nightMode = true
-        #expect(s.quiet(at: 0.5) == 16)
-        #expect(s.quiet(at: 0.8) == 0)
-    }
-
-    @Test func settingsOfVersion401StillLoad() throws {
-        let saved = #"{"isOn":true,"immersion":1.2,"warmth":0.4,"headTracking":false,"output":"headphones","apps":{"com.apple.Music":true}}"#
-        let name = "night-mode-test-" + UUID().uuidString, defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
-        defaults.set(Data(saved.utf8), forKey: "settings")
-        var s = Settings.load(from: defaults)
-        #expect(!s.nightMode)
-        #expect(s.isOn && s.immersion == 1.2 && s.warmth == 0.4 && !s.headTracking && s.output == .headphones)
-        #expect(s.apps == ["com.apple.Music": true])
-        s.nightMode = true
-        s.save(to: defaults)
-        #expect(Settings.load(from: defaults) == s)
-    }
-}

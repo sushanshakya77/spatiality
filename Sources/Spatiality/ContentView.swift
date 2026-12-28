@@ -2,58 +2,27 @@
 //  ContentView.swift
 //
 
-import SpatialCore
 import SwiftUI
 
 struct ContentView: View {
     @ObservedObject var model: AppModel
-    @State private var comparing = false
-    @State var showingApps = false
 
     private var snapshot: Snapshot { model.snapshot }
 
     var body: some View {
-        // The main page keeps defining the size, so the panel does not jump between pages.
-        main
-            .opacity(showingApps ? 0 : 1)
-            .allowsHitTesting(!showingApps)
-            .accessibilityHidden(showingApps)
-            .overlay {
-                if showingApps { AppsPage(model: model) { showingApps = false } }
-            }
-            .frame(width: 288, alignment: .leading)
-            .padding(16)
-            .task {
-                while !Task.isCancelled {
-                    model.refreshMeters()
-                    try? await Task.sleep(for: .milliseconds(33))
-                }
-            }
-            .onDisappear {
-                setComparing(false)
-                showingApps = false
-            }
-    }
-
-    private var main: some View {
         VStack(alignment: .leading, spacing: 14) {
             header
             notice
-            SpeakerMap(meters: model.meters, dimmed: snapshot.status != .active || comparing)
-                .frame(height: 180)
-            compareButton
             Divider()
-            sound
+            mode
             Divider()
             apps
             Divider()
-            output
-            Divider()
             footer
         }
+        .frame(width: 288, alignment: .leading)
+        .padding(16)
     }
-
-    // MARK: Header
 
     private var header: some View {
         HStack {
@@ -62,7 +31,7 @@ struct ContentView: View {
                 Text(statusText).font(.subheadline).foregroundStyle(.secondary)
             }
             Spacer()
-            Toggle("Spatial audio", isOn: $model.settings.isOn)
+            Toggle("Spatiality", isOn: $model.settings.isOn)
                 .toggleStyle(.switch)
                 .labelsHidden()
         }
@@ -71,8 +40,9 @@ struct ContentView: View {
     private var statusText: String {
         switch snapshot.status {
         case .off: "Off"
+        case .noHeadphones: "Connect your headphones"
         case .ready: "Ready. Play something in any app"
-        case .active: comparing ? "Playing the original" : "Playing in Atrium"
+        case .active: snapshot.mode == .off ? "Playing in stereo" : "Playing on \(snapshot.outputName)"
         case .needsPermission: "Permission needed"
         case .failed: "Not working, trying again"
         }
@@ -90,131 +60,42 @@ struct ContentView: View {
         }
     }
 
-    // MARK: Sound
-
-    private var compareButton: some View {
-        Text(comparing ? "Original stereo" : "Hold to hear the original")
-            .font(.subheadline.weight(.medium))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 7)
-            .background(.quaternary.opacity(comparing ? 1 : 0.5), in: RoundedRectangle(cornerRadius: 8))
-            .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0).onChanged { _ in setComparing(true) }.onEnded { _ in setComparing(false) })
-            .opacity(snapshot.status == .active ? 1 : 0.4)
-            .allowsHitTesting(snapshot.status == .active)
-            .accessibilityElement()
-            .accessibilityLabel("Compare with the original stereo")
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction { setComparing(!comparing) }
-    }
-
-    private func setComparing(_ on: Bool) {
-        guard comparing != on else { return }
-        comparing = on
-        model.pipeline.setBypass(on)
-    }
-
-    private var sound: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Atrium")
-                Text("An open room around you, made the way macOS does it")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            LabeledSlider(name: "Immersion", value: $model.settings.immersion, range: 0...1.5)
-            LabeledSlider(name: "Warmth", value: $model.settings.warmth, range: 0...1)
+    private var mode: some View {
+        VStack(alignment: .leading, spacing: 8) {
             HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Night mode")
-                    Text(nightDetail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                }
+                Text("Mode")
                 Spacer()
-                Toggle("Night mode", isOn: $model.settings.nightMode)
-                    .toggleStyle(.switch)
-                    .controlSize(.mini)
-                    .labelsHidden()
+                if snapshot.headTracked { Button("Recenter") { model.pipeline.recenter() }.controlSize(.small) }
+                if snapshot.hasMenu { Text(snapshot.mode.name).foregroundStyle(.secondary) }
             }
-        }
-    }
-
-    private var nightDetail: String {
-        if !model.settings.nightMode || snapshot.status == .off { return "Full sound at low volume" }
-        if snapshot.volume == nil { return "Medium. This output hides its volume" }
-        return model.settings.quiet(at: snapshot.volume) > 0 ? "Making up for the low volume" : "Starts when you turn the volume down"
-    }
-
-    // MARK: Apps
-
-    private var apps: some View {
-        Button { showingApps = true } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Apps")
-                    Text(appsDetail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            if !snapshot.hasMenu {
+                Picker("Mode", selection: $model.settings.mode) {
+                    ForEach(SpatialMode.allCases) { Text($0.name).tag($0) }
                 }
-                Spacer()
-                Image(systemName: "chevron.right").font(.callout.weight(.semibold)).foregroundStyle(.secondary)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var appsDetail: String {
-        let playing = snapshot.apps.filter(\.isPlaying).map(\.name)
-        return playing.isEmpty ? "No app is using audio" : "In use: " + playing.joined(separator: ", ")
-    }
-
-    // MARK: Output
-
-    private var output: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(snapshot.outputName.isEmpty ? "Output" : snapshot.outputName).lineLimit(1)
-                    Text(outputDetail).font(.caption).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Picker("Render for", selection: $model.settings.output) {
-                    ForEach(OutputMode.allCases) { Text($0.name).tag($0) }
-                }
+                .pickerStyle(.segmented)
                 .labelsHidden()
-                .fixedSize()
             }
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Head tracking")
-                    Text(headDetail).font(.caption).foregroundStyle(.secondary)
-                }
-                Spacer()
-                if snapshot.headTracked {
-                    Button("Recenter") { model.pipeline.recenter() }.controlSize(.small)
-                }
-                Toggle("Head tracking", isOn: $model.settings.headTracking)
-                    .toggleStyle(.switch)
-                    .controlSize(.mini)
-                    .labelsHidden()
-            }
+            if let modeDetail { Text(modeDetail).font(.caption).foregroundStyle(.secondary) }
         }
     }
 
-    private var outputDetail: String {
-        switch snapshot.outputKind {
-        case .headphones: snapshot.personalized ? "Binaural, your personal profile" : "Binaural"
-        case .builtInSpeakers: "Tuned for the Mac's speakers"
-        case .externalSpeakers: "Stereo speakers"
+    private var modeDetail: String? {
+        if snapshot.mode == .headTracked && snapshot.headTrackingDenied { return "Allow head tracking under Privacy, Motion & Fitness" }
+        return snapshot.hasMenu ? "Change it in Control Center, under Sound, while something plays" : nil
+    }
+
+    @ViewBuilder private var apps: some View {
+        if snapshot.apps.isEmpty {
+            Text("Apps appear here once they play something").font(.caption).foregroundStyle(.secondary)
+        } else {
+            ScrollView {
+                VStack(spacing: 12) {
+                    ForEach(snapshot.apps) { AppRow(app: $0, model: model) }
+                }
+            }
+            .frame(height: min(CGFloat(snapshot.apps.count) * 44 - 12, 240))
         }
     }
-
-    private var headDetail: String {
-        if !model.settings.headTracking { return "Off" }
-        if snapshot.headTrackingDenied { return "Allow it under Privacy, Motion & Fitness" }
-        if snapshot.headTracked { return "Following your head" }
-        return snapshot.outputKind == .headphones ? "Needs AirPods or Beats in your ears" : "Only with headphones"
-    }
-
-    // MARK: Footer
 
     private var footer: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -227,41 +108,6 @@ struct ContentView: View {
                 Text(error).font(.caption).foregroundStyle(.red)
             }
         }
-    }
-}
-
-private struct AppsPage: View {
-    @ObservedObject var model: AppModel
-    let close: () -> Void
-
-    private var musicIsLeftAlone: Bool {
-        model.snapshot.apps.contains { $0.id == "com.apple.Music" && !$0.treatment.isSpatial }
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Button(action: close) {
-                Label("Apps", systemImage: "chevron.left").font(.headline).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Back")
-            Text("Every app plays as spatial audio unless it is switched off here. Apps appear once they play something.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Divider()
-            ScrollView {
-                VStack(spacing: 12) {
-                    ForEach(model.snapshot.apps) { AppRow(app: $0, model: model) }
-                }
-            }
-            .scrollIndicators(.automatic)
-            if musicIsLeftAlone {
-                Notice(text: "For real Dolby Atmos songs, use Apple Music and turn on Dolby Atmos in its Playback settings. It goes straight to your AirPods, untouched.",
-                       button: "Open Music", action: model.openMusic)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 
@@ -286,6 +132,7 @@ private struct AppRow: View {
                 .labelsHidden()
                 .disabled(app.treatment == .leftAlone(.otherOutput))
         }
+        .frame(height: 32)
     }
 
     private var detail: String {
@@ -309,60 +156,5 @@ private struct Notice: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
         .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
-    }
-}
-
-private struct LabeledSlider: View {
-    let name: String
-    @Binding var value: Double
-    let range: ClosedRange<Double>
-
-    var body: some View {
-        HStack {
-            Text(name).frame(width: 76, alignment: .leading)
-            Slider(value: $value, in: range) { Text(name) }.labelsHidden()
-            Text("\(Int((value * 100).rounded())) %")
-                .font(.callout.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .frame(width: 48, alignment: .trailing)
-        }
-    }
-}
-
-/// The virtual room from above: five speakers around the listener.
-private struct SpeakerMap: View {
-    @ObservedObject var meters: MeterModel
-    let dimmed: Bool
-
-    /// Degrees clockwise from the front, as in the tuning of macOS.
-    private static let speakers: [(channel: Int, angle: Double)] =
-        [(SSA_L, -49), (SSA_C, 0), (SSA_R, 49), (SSA_LS, -130), (SSA_RS, 130)].map { (Int($0.0), $0.1) }
-
-    var body: some View {
-        Canvas { context, size in
-            let middle = CGPoint(x: size.width / 2, y: size.height / 2)
-            let radius = min(size.width, size.height) / 2 - 22
-            func circle(_ centre: CGPoint, _ r: Double) -> Path {
-                Path(ellipseIn: CGRect(x: centre.x - r, y: centre.y - r, width: 2 * r, height: 2 * r))
-            }
-            context.stroke(circle(middle, radius), with: .color(.primary.opacity(0.12)))
-            for speaker in Self.speakers {
-                let a = speaker.angle * .pi / 180, level = Double(meters.levels[speaker.channel])
-                let p = CGPoint(x: middle.x + radius * sin(a), y: middle.y - radius * cos(a))
-                context.fill(circle(p, 6 + 16 * level), with: .color(.accentColor.opacity(0.28 * level)))
-                context.fill(circle(p, 6), with: .color(.primary.opacity(0.18)))
-                context.fill(circle(p, 6), with: .color(.accentColor.opacity(min(1, level * 1.3))))
-            }
-            var head = context
-            head.translateBy(x: middle.x, y: middle.y)
-            head.rotate(by: .degrees(meters.pose.yaw))
-            var nose = Path()
-            nose.move(to: CGPoint(x: -6, y: -9))
-            nose.addLine(to: CGPoint(x: 0, y: -19))
-            nose.addLine(to: CGPoint(x: 6, y: -9))
-            head.fill(circle(.zero, 12).union(nose), with: .color(.primary.opacity(0.75)))
-        }
-        .opacity(dimmed ? 0.45 : 1)
-        .accessibilityHidden(true)
     }
 }
