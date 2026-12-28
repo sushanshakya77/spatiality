@@ -79,7 +79,7 @@ struct ContentView: View {
     @ViewBuilder private var notice: some View {
         switch snapshot.status {
         case .needsPermission:
-            Notice(text: "macOS does not let this app hear other apps yet. Allow Spatiality under System Audio Recording Only. Everything plays normally until then.",
+            Notice(text: "To make Spotify and other apps spatial, allow Spatiality under System Audio Recording Only. Until then, everything plays as before.",
                    button: "Open Privacy Settings", action: model.openPrivacySettings)
         case .failed(let reason):
             Notice(text: reason)
@@ -92,7 +92,7 @@ struct ContentView: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("Connect AirPods or other headphones").font(.body.weight(.medium))
-                Text("Until then, every app plays in stereo.").font(.subheadline).foregroundStyle(.secondary)
+                Text("Until then, Spotify and many other apps stay in plain stereo.").font(.subheadline).foregroundStyle(.secondary)
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -126,7 +126,9 @@ struct ContentView: View {
     }
 
     private var modeDetail: String? {
-        if snapshot.mode == .headTracked && snapshot.headTrackingDenied { return "Allow head tracking under Privacy, Motion & Fitness." }
+        guard isAvailable, snapshot.mode == .headTracked else { return nil }
+        if snapshot.headTrackingDenied { return "You hear Fixed. Allow head tracking under Privacy, Motion & Fitness." }
+        if snapshot.headTrackingMissing { return "You hear Fixed. Head tracking needs AirPods or Beats that support it." }
         return nil
     }
 

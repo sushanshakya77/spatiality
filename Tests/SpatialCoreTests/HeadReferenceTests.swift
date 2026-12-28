@@ -40,6 +40,13 @@ import Testing
         #expect(abs(out.yaw - 10) < 0.5)
     }
 
+    @Test func headphonesWithoutSensorsAreNoticed() {
+        #expect(HeadTracker.isMissing(allowed: true, lastUpdate: .distantPast, waited: 7))
+        #expect(!HeadTracker.isMissing(allowed: true, lastUpdate: .distantPast, waited: 2))
+        #expect(!HeadTracker.isMissing(allowed: true, lastUpdate: Date(), waited: 60))
+        #expect(!HeadTracker.isMissing(allowed: false, lastUpdate: .distantPast, waited: 60))
+    }
+
     @Test func recenterMakesTheCurrentDirectionTheFront() {
         var r = HeadReference()
         _ = hold(&r, HeadPose(), seconds: 1)

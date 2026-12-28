@@ -29,6 +29,13 @@ import Testing
         return view
     }
 
+    @Test func headphonesWithoutHeadTrackingGetAnExplanation() throws {
+        let plain = Snapshot(status: .active, outputName: "Galaxy Buds", mode: .headTracked, apps: Self.apps)
+        var explained = plain
+        explained.headTrackingMissing = true
+        #expect(try panel(explained, as: "no-head-tracking").fittingSize.height > panel(plain, as: "head-tracked").fittingSize.height)
+    }
+
     @Test func everyStateDraws() throws {
         let states: [(String, Status, SpatialMode)] = [
             ("fixed", .active, .fixed), ("off", .active, .off), ("unavailable", .noHeadphones, .headTracked),

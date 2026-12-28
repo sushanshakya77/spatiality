@@ -33,6 +33,8 @@ struct Snapshot: Equatable {
     var hasMenu = false
     var headTracked = false
     var headTrackingDenied = false
+    /// Head Tracked is chosen, but the headphones send no movement.
+    var headTrackingMissing = false
     var apps: [AudioApp] = []
 }
 
@@ -343,6 +345,7 @@ final class Pipeline {
         snapshot.status = status
         snapshot.headTracked = head.isOn && head.isDelivering
         snapshot.headTrackingDenied = head.isDenied
+        snapshot.headTrackingMissing = head.isMissing
         guard snapshot != published else { return }
         if status != published?.status { log.notice("status: \(String(describing: status), privacy: .public)") }
         published = snapshot

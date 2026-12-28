@@ -29,8 +29,8 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>The sound of your apps is captured on this Mac to play it back as spatial audio. Nothing is recorded or sent anywhere.</string>
+	<string>Spotify and many other apps play in plain stereo. Spatiality needs their sound to make it spatial. It stays on this Mac, and nothing is recorded.</string>
 	<key>NSMotionUsageDescription</key>
-	<string>The motion sensors in your AirPods keep the music in place when you turn your head.</string>
+	<string>The motion sensors in your AirPods or Beats keep the music in place when you turn your head.</string>
 </dict>
 </plist>

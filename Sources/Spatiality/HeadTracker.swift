@@ -57,6 +57,7 @@ final class HeadTracker {
     private var lastTime: TimeInterval?
     private var onPose: ((HeadPose) -> Void)?
     private(set) var lastUpdate = Date.distantPast
+    private var startedAt = Date.distantFuture
 
     var isDenied: Bool {
         let s = CMHeadphoneMotionManager.authorizationStatus()
@@ -64,6 +65,14 @@ final class HeadTracker {
     }
     var isDelivering: Bool { Date().timeIntervalSince(lastUpdate) < 2 }
     var isOn: Bool { onPose != nil }
+    /// Core Motion does not say whether these headphones have sensors, only silence does.
+    var isMissing: Bool {
+        Self.isMissing(allowed: CMHeadphoneMotionManager.authorizationStatus() == .authorized, lastUpdate: lastUpdate, waited: Date().timeIntervalSince(startedAt))
+    }
+
+    static func isMissing(allowed: Bool, lastUpdate: Date, waited: TimeInterval) -> Bool {
+        allowed && lastUpdate == .distantPast && waited > 6
+    }
 
     /// - Parameter queue: poses are delivered here; all methods must be called on it too.
     init(queue: DispatchQueue) {
@@ -76,6 +85,7 @@ final class HeadTracker {
         self.onPose = onPose
         reference.recenter()
         lastTime = nil
+        startedAt = Date()
         manager.startDeviceMotionUpdates(to: queue) { [weak self] motion, _ in
             guard let self, let motion, let onPose = self.onPose else { return }
             let a = motion.attitude, degrees = 180 / Double.pi
@@ -93,6 +103,7 @@ final class HeadTracker {
         onPose = nil
         manager.stopDeviceMotionUpdates()
         lastUpdate = .distantPast
+        startedAt = .distantFuture
     }
 
     func recenter() { reference.recenter() }
