@@ -26,20 +26,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) { model.pipeline.shutDown() }
 }
 
+/// The two dots of the logo only show while something plays as spatial audio.
 private struct MenuBarIcon: View {
     @ObservedObject var model: AppModel
 
-    var body: some View {
-        Image(systemName: symbol).accessibilityLabel("Spatiality")
+    private static let active = image("MenuBarActive")
+    private static let idle = image("MenuBarIdle")
+
+    var body: some View { icon.accessibilityLabel("Spatiality") }
+
+    private var icon: Image {
+        switch model.snapshot.status {
+        case .needsPermission, .failed: Image(systemName: "exclamationmark.circle")
+        case .active where model.snapshot.mode != .off: Image(nsImage: Self.active)
+        default: Image(nsImage: Self.idle)
+        }
     }
 
-    private var symbol: String {
-        switch model.snapshot.status {
-        case .active: "waveform.circle.fill"
-        case .needsPermission, .failed: "exclamationmark.circle"
-        case .off, .noHeadphones: "waveform.slash"
-        case .ready: "waveform"
-        }
+    private static func image(_ name: String) -> NSImage {
+        let image = Bundle.main.image(forResource: name) ?? NSImage()
+        image.isTemplate = true
+        return image
     }
 }
 

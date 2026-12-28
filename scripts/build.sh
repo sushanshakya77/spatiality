@@ -25,18 +25,17 @@ find_identity() {
 }
 identity="${SIGN_IDENTITY:-$(find_identity)}"
 
-swift build -c release --product Spatiality
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$work/AppIcon.iconset" build
+# macOS picks the design by the SDK version in the binary. Swift packages record the minimum macOS there.
+swift build -c release --product Spatiality -Xlinker -platform_version -Xlinker macos -Xlinker 26.0 -Xlinker "$(xcrun --show-sdk-version)"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" build
 cp "$(swift build -c release --show-bin-path)/Spatiality" "$app/Contents/MacOS/Spatiality"
 cp Resources/Info.plist "$app/Contents/Info.plist"
 
-icon=Resources/AppIcon.png
-for s in 16 32 128 256; do
-    sips -z $s $s "$icon" --out "$work/AppIcon.iconset/icon_${s}x${s}.png" >/dev/null
-    sips -z $((s * 2)) $((s * 2)) "$icon" --out "$work/AppIcon.iconset/icon_${s}x${s}@2x.png" >/dev/null
-done
-cp "$icon" "$work/AppIcon.iconset/icon_512x512.png"
-iconutil -c icns "$work/AppIcon.iconset" -o "$app/Contents/Resources/AppIcon.icns"
+cp Resources/MenuBar*.svg "$app/Contents/Resources/"
+# Assets.car holds the layered glass icon.
+xcrun actool Resources/AppIcon.icon --compile "$app/Contents/Resources" --app-icon AppIcon --platform macosx --target-device mac \
+    --minimum-deployment-target 26.0 --output-partial-info-plist "$work/icon.plist" --errors --warnings >"$work/actool.log"
+[[ -f "$app/Contents/Resources/Assets.car" ]] || { cat "$work/actool.log" >&2; exit 1; } # actool exits 0 even when it fails
 
 xattr -cr "$app"
 /usr/bin/codesign --force --timestamp=none --sign "${identity:--}" --identifier "$id" "$app"

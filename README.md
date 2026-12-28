@@ -9,7 +9,7 @@ For personal use. The Control Center part relies on undocumented macOS propertie
 ./scripts/test.sh
 ```
 
-Needs macOS 14.4 or later and Xcode or the Command Line Tools.
+Needs macOS 26 or later and Xcode or the Command Line Tools.
 
 ## License
 

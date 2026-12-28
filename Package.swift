@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "Spatiality",
-    platforms: [.macOS("14.4")],
+    platforms: [.macOS("26.0")],
     targets: [
         // Real-time audio code. Plain C: no allocation, locks or ARC on the audio thread.
         .target(
