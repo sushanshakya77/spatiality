@@ -1,6 +1,8 @@
 //
 //  ContentView.swift
 //
+//  Changed for Spatiality by sushanshakya77, 2026. See NOTICE.
+//
 
 import SwiftUI
 
@@ -33,7 +35,7 @@ struct ContentView: View {
                 .frame(width: 38, height: 38)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
-                Text("Spatiality").font(.headline)
+                Text("spatiality.").font(.headline)
                 Text(statusText)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)

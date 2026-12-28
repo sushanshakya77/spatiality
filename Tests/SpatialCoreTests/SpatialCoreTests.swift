@@ -1,3 +1,5 @@
+// Changed for Spatiality by sushanshakya77, 2026. See NOTICE.
+
 import AudioToolbox
 import Foundation
 import Testing

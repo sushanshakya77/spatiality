@@ -1,6 +1,8 @@
 //
 //  AudioApps.swift
 //
+//  Changed for Spatiality by sushanshakya77, 2026. See NOTICE.
+//
 //  Which apps use audio, and which of them should be played as spatial audio.
 //
 

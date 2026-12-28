@@ -1,6 +1,8 @@
 //
 //  App.swift
 //
+//  Changed for Spatiality by sushanshakya77, 2026. See NOTICE.
+//
 
 import ServiceManagement
 import SwiftUI

@@ -1,3 +1,6 @@
+spatiality.
+Copyright 2026 sushanshakya77
+
 Licensed under the Apache License, Version 2.0. See LICENSE.md.
 
 Based on Spatial Audio for Mac by coastal-andy
@@ -5,3 +8,11 @@ https://github.com/coastal-andy/spatial-audio-mac
 
 which is based on Spotify Spatial Audio by Dervex, Copyright 2023 DervexHero
 https://github.com/DervexDev/SpotifySpatialAudio
+
+Changed from Spatial Audio for Mac 4.1:
+- name, identifiers, icon, panel, build, signing and release scripts
+- added the Control Center menu (Sources/Spatiality/SpatialMenu.swift)
+- plays only on headphones, and leaves more apps alone
+- removed night mode and the sound settings from the panel
+
+Changed files carry a notice at the top.

@@ -1,4 +1,5 @@
 // swift-tools-version:5.9
+// Changed for Spatiality by sushanshakya77, 2026. See NOTICE.
 import PackageDescription
 
 let package = Package(

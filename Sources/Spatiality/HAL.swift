@@ -1,6 +1,8 @@
 //
 //  HAL.swift
 //
+//  Changed for Spatiality by sushanshakya77, 2026. See NOTICE.
+//
 //  Small typed wrappers around Core Audio object properties.
 //
 

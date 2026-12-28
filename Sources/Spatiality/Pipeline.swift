@@ -1,6 +1,8 @@
 //
 //  Pipeline.swift
 //
+//  Changed for Spatiality by sushanshakya77, 2026. See NOTICE.
+//
 //  Decides when to capture which apps, and keeps the capture alive across device changes,
 //  apps coming and going, sleep and permission changes. Everything runs on one serial queue.
 //

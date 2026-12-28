@@ -1,6 +1,8 @@
 //
 //  HeadTracker.swift
 //
+//  Changed for Spatiality by sushanshakya77, 2026. See NOTICE.
+//
 //  Head orientation from AirPods and Beats, relative to a slowly adapting "front".
 //
 

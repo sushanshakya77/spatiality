@@ -1,6 +1,8 @@
 //
 //  CaptureSession.swift
 //
+//  Changed for Spatiality by sushanshakya77, 2026. See NOTICE.
+//
 //  One tap on the captured apps + one private aggregate device + one render engine, bound
 //  to one output device. A changed device or sample rate needs a new session.
 //
