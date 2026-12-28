@@ -22,12 +22,13 @@ enum Treatment: Equatable {
     case leftAlone(Reason)
 
     enum Reason: Equatable {
-        case choice, dolbyAtmos, call, production, microphone, otherOutput
+        case choice, dolbyAtmos, alreadySpatial, call, production, microphone, otherOutput
 
         var text: String {
             switch self {
             case .choice: "Left alone"
             case .dolbyAtmos: "Plays real Dolby Atmos by itself"
+            case .alreadySpatial: "Already plays spatial audio"
             case .call: "Calls stay clear"
             case .production: "Left alone for music and video work"
             case .microphone: "Left alone while it uses the microphone"
@@ -41,6 +42,11 @@ enum Treatment: Equatable {
     /// These hand multichannel Atmos to macOS, which renders it for AirPods with head tracking.
     /// Capturing them would reduce it to stereo first.
     static let dolbyAtmosApps: Set = ["com.apple.Music", "com.apple.TV"]
+
+    /// macOS spatializes the first three by itself. SpatialTap would capture the same sound.
+    static let spatialApps: Set = [
+        "com.apple.Safari", "com.apple.podcasts", "com.apple.QuickTimePlayerX", "com.spatialtap.app",
+    ]
 
     static let callApps: Set = [
         "com.apple.FaceTime", "com.apple.mobilephone", "us.zoom.xos", "com.microsoft.teams", "com.microsoft.teams2",
@@ -58,6 +64,7 @@ enum Treatment: Equatable {
         if playsElsewhere { return .leftAlone(.otherOutput) }
         if let choice { return choice ? .spatial : .leftAlone(.choice) }
         if dolbyAtmosApps.contains(bundleID) { return .leftAlone(.dolbyAtmos) }
+        if spatialApps.contains(bundleID) { return .leftAlone(.alreadySpatial) }
         if callApps.contains(bundleID) { return .leftAlone(.call) }
         if productionApps.contains(bundleID) { return .leftAlone(.production) }
         // Covers calls in any other app, such as a meeting in a browser tab.

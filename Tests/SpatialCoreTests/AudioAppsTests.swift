@@ -10,7 +10,9 @@ import Testing
 
     @Test func everyAppIsSpatialUnlessThereIsAReason() {
         #expect(decide("com.spotify.client") == .spatial)
-        #expect(decide("com.apple.Safari") == .spatial)
+        #expect(decide("com.brave.Browser") == .spatial)
+        #expect(decide("com.apple.Safari") == .leftAlone(.alreadySpatial))
+        #expect(decide("com.spatialtap.app") == .leftAlone(.alreadySpatial))
         #expect(decide("com.apple.Music") == .leftAlone(.dolbyAtmos))
         #expect(decide("com.apple.TV") == .leftAlone(.dolbyAtmos))
         #expect(decide("us.zoom.xos") == .leftAlone(.call))
