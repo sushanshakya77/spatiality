@@ -41,8 +41,8 @@ import Testing
     }
 
     @Test func headphonesWithoutSensorsAreNoticed() {
-        #expect(HeadTracker.isMissing(allowed: true, lastUpdate: .distantPast, waited: 7))
-        #expect(!HeadTracker.isMissing(allowed: true, lastUpdate: .distantPast, waited: 2))
+        #expect(HeadTracker.isMissing(allowed: true, lastUpdate: .distantPast, waited: 11))
+        #expect(!HeadTracker.isMissing(allowed: true, lastUpdate: .distantPast, waited: 8))
         #expect(!HeadTracker.isMissing(allowed: true, lastUpdate: Date(), waited: 60))
         #expect(!HeadTracker.isMissing(allowed: false, lastUpdate: .distantPast, waited: 60))
     }

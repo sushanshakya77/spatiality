@@ -71,7 +71,7 @@ final class HeadTracker {
     }
 
     static func isMissing(allowed: Bool, lastUpdate: Date, waited: TimeInterval) -> Bool {
-        allowed && lastUpdate == .distantPast && waited > 6
+        allowed && lastUpdate == .distantPast && waited > 10
     }
 
     /// - Parameter queue: poses are delivered here; all methods must be called on it too.
