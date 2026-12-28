@@ -29,11 +29,12 @@ import Testing
         return view
     }
 
-    private func hasPicker(_ view: NSView) -> Bool { view is NSSegmentedControl || view.subviews.contains(where: hasPicker) }
-
-    @Test func thePickerOnlyShowsWithoutTheMenu() throws {
-        let playing = Snapshot(status: .active, outputName: "AirPods Pro", mode: .headTracked, hasMenu: true, headTracked: true, apps: Self.apps)
-        #expect(try !hasPicker(panel(playing, as: "menu")))
-        #expect(try hasPicker(panel(Snapshot(status: .noHeadphones, outputName: "MacBook Speakers"), as: "picker")))
+    @Test func theModeTilesOnlyShowWithoutTheMenu() throws {
+        var snapshot = Snapshot(status: .active, outputName: "AirPods Pro", mode: .fixed, hasMenu: true, apps: Self.apps)
+        let menu = try panel(snapshot, as: "menu").fittingSize
+        snapshot.hasMenu = false
+        let tiles = try panel(snapshot, as: "tiles").fittingSize
+        #expect(tiles.width == menu.width)
+        #expect(tiles.height > menu.height)
     }
 }

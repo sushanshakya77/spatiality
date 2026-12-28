@@ -19,6 +19,13 @@ enum SpatialMode: String, Codable, CaseIterable, Identifiable {
         case .headTracked: "Head Tracked"
         }
     }
+    var symbol: String {
+        switch self {
+        case .off: "person.fill"
+        case .fixed: "person.spatialaudio.fill"
+        case .headTracked: "person.spatialaudio.3d.fill"
+        }
+    }
 }
 
 final class SpatialMenu {

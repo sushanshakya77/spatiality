@@ -10,14 +10,11 @@ struct ContentView: View {
     private var snapshot: Snapshot { model.snapshot }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             header
             notice
-            Divider()
             mode
-            Divider()
             apps
-            Divider()
             footer
         }
         .frame(width: 288, alignment: .leading)
@@ -25,7 +22,11 @@ struct ContentView: View {
     }
 
     private var header: some View {
-        HStack {
+        HStack(spacing: 10) {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: 36, height: 36)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Spatiality").font(.headline)
                 Text(statusText).font(.subheadline).foregroundStyle(.secondary)
@@ -62,26 +63,41 @@ struct ContentView: View {
 
     private var mode: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Mode")
-                Spacer()
-                if snapshot.headTracked { Button("Recenter") { model.pipeline.recenter() }.controlSize(.small) }
-                if snapshot.hasMenu { Text(snapshot.mode.name).foregroundStyle(.secondary) }
-            }
-            if !snapshot.hasMenu {
-                Picker("Mode", selection: $model.settings.mode) {
-                    ForEach(SpatialMode.allCases) { Text($0.name).tag($0) }
+            if snapshot.hasMenu {
+                HStack {
+                    Label(snapshot.mode.name, systemImage: snapshot.mode.symbol).font(.body.weight(.medium))
+                    Spacer()
+                    if snapshot.headTracked { Button("Recenter") { model.pipeline.recenter() }.buttonStyle(.glass) }
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
+            } else {
+                GlassEffectContainer(spacing: 8) {
+                    HStack(spacing: 8) { ForEach(SpatialMode.allCases, content: modeTile) }
+                }
             }
             if let modeDetail { Text(modeDetail).font(.caption).foregroundStyle(.secondary) }
         }
     }
 
+    private func modeTile(_ mode: SpatialMode) -> some View {
+        let isSelected = model.settings.mode == mode
+        return Button { model.settings.mode = mode } label: {
+            VStack(spacing: 6) {
+                Image(systemName: mode.symbol).font(.title2).frame(height: 24)
+                Text(mode.name).font(.caption.weight(.medium))
+            }
+            .foregroundStyle(isSelected ? .white : .primary)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .contentShape(.rect(cornerRadius: 16))
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.tint(isSelected ? .accentColor : nil).interactive(), in: .rect(cornerRadius: 16))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
     private var modeDetail: String? {
         if snapshot.mode == .headTracked && snapshot.headTrackingDenied { return "Allow head tracking under Privacy, Motion & Fitness" }
-        return snapshot.hasMenu ? "Change it in Control Center, under Sound, while something plays" : nil
+        return snapshot.hasMenu ? "Change it in Control Center while something plays" : nil
     }
 
     @ViewBuilder private var apps: some View {
@@ -102,7 +118,7 @@ struct ContentView: View {
             HStack {
                 Toggle("Open at login", isOn: Binding(get: { model.opensAtLogin }, set: { model.opensAtLogin = $0 }))
                 Spacer()
-                Button("Quit") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
+                Button("Quit") { NSApplication.shared.terminate(nil) }.buttonStyle(.glass).buttonBorderShape(.capsule).keyboardShortcut("q")
             }
             if let error = model.loginItemError {
                 Text(error).font(.caption).foregroundStyle(.red)
@@ -151,10 +167,10 @@ private struct Notice: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(text).font(.callout).fixedSize(horizontal: false, vertical: true)
-            if let button { Button(button, action: action) }
+            if let button { Button(button, action: action).buttonStyle(.glassProminent) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
-        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
     }
 }
