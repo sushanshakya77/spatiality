@@ -264,9 +264,8 @@ private func sine(_ f: Double, _ level: Double, seconds: Double) -> [Float] {
 
 // MARK: - Off is identical to main
 
-/// The engine as it was before night mode, compiled from the sources in the git history.
+/// The engine as it was before night mode, compiled from upstream commit c800179b in Tests/Fixtures.
 private final class MainEngine {
-    static let commit = "c800179b"
     typealias Create = @convention(c) (Double, ssa_output_type, UnsafeMutablePointer<OSStatus>?) -> OpaquePointer?
     typealias Destroy = @convention(c) (OpaquePointer?) -> Void
     typealias SetParams = @convention(c) (OpaquePointer, ssa_params) -> Void
@@ -280,34 +279,27 @@ private final class MainEngine {
 
     struct Failure: Error, CustomStringConvertible { let description: String }
 
-    private static func run(_ tool: String, _ arguments: [String], to file: URL? = nil) throws {
+    private static func run(_ tool: String, _ arguments: [String]) throws {
         let p = Foundation.Process()
         p.executableURL = URL(fileURLWithPath: tool)
         p.arguments = arguments
-        if let file {
-            FileManager.default.createFile(atPath: file.path, contents: nil)
-            p.standardOutput = try FileHandle(forWritingTo: file)
-        }
         try p.run()
         p.waitUntilExit()
-        guard p.terminationStatus == 0 else { throw Failure(description: "\(tool) \(arguments) failed. This test needs commit \(commit) in the git history") }
+        guard p.terminationStatus == 0 else { throw Failure(description: "\(tool) \(arguments) failed") }
     }
 
     private init() throws {
-        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/before-night-mode")
         let work = FileManager.default.temporaryDirectory.appendingPathComponent("ssa-main-" + UUID().uuidString)
-        try FileManager.default.createDirectory(at: work.appendingPathComponent("include"), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: work) }
-        for name in ["Engine.c", "Upmixer.c", "include/SpatialCore.h"] {
-            try Self.run("/usr/bin/git", ["-C", root.path, "show", "\(Self.commit):Sources/SpatialCore/\(name)"], to: work.appendingPathComponent(name))
-        }
         let library = work.appendingPathComponent("main.dylib").path
         // The flags of Package.swift.
         try Self.run("/usr/bin/xcrun", ["clang", "-O3", "-ffast-math", "-fno-finite-math-only", "-mmacosx-version-min=14.4", "-dynamiclib", "-o", library,
-                                        work.appendingPathComponent("Engine.c").path, work.appendingPathComponent("Upmixer.c").path]
+                                        sources.appendingPathComponent("Engine.c").path, sources.appendingPathComponent("Upmixer.c").path]
             + ["Accelerate", "AudioToolbox", "CoreAudio", "CoreFoundation"].flatMap { ["-framework", $0] })
         guard let handle = dlopen(library, RTLD_NOW | RTLD_LOCAL) else { throw Failure(description: String(cString: dlerror())) }
-        guard dlsym(handle, "ssa_engine_set_night") == nil else { throw Failure(description: "\(Self.commit) already has night mode") }
+        guard dlsym(handle, "ssa_engine_set_night") == nil else { throw Failure(description: "The fixture already has night mode") }
         func load<T>(_ name: String, as type: T.Type) -> T { unsafeBitCast(dlsym(handle, name)!, to: type) }
         create = load("ssa_engine_create", as: Create.self)
         destroy = load("ssa_engine_destroy", as: Destroy.self)
