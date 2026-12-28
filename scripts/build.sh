@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds build/Spatiality.app. "install" also replaces the copy in /Applications and opens it.
-# Signs with the first Apple Development certificate, or with SIGN_IDENTITY if set. Without a
+# Signs with the first Apple Development certificate that still works, or with SIGN_IDENTITY if set. Without a
 # certificate macOS asks for the audio permission again after each changed build.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -8,12 +8,22 @@ cd "$(dirname "$0")/.."
 id=np.com.sushanshakya.spatiality
 final=build/Spatiality.app
 target=/Applications/Spatiality.app
-identity="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning | awk '/Apple Development/ { print $2; exit }')}"
 # Assembled outside the project: codesign rejects the extended attributes that Finder and
 # iCloud add to files in folders such as Desktop and Documents.
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 app="$work/Spatiality.app"
+
+# find-identity also lists revoked certificates, and macOS reports an app signed with one as malware.
+find_identity() {
+    local hash
+    for hash in $(security find-identity -v -p codesigning | awk '/Apple Development/ { print $2 }'); do
+        security find-certificate -a -Z -p | awk -v h="$hash" '/^SHA-1/ { on = $3 == h } on && /BEGIN/,/END/' > "$work/certificate.pem"
+        security verify-cert -c "$work/certificate.pem" -p codeSign -R ocsp >/dev/null 2>&1 && echo "$hash" && return
+    done
+    echo "No working certificate found, signing without one" >&2
+}
+identity="${SIGN_IDENTITY:-$(find_identity)}"
 
 swift build -c release --product Spatiality
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$work/AppIcon.iconset" build
