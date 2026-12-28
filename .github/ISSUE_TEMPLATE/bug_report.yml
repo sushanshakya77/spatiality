@@ -38,7 +38,7 @@ body:
     id: headphones
     attributes:
       label: Headphones
-      placeholder: AirPods Pro 2
+      placeholder: AirPods Pro 2, Galaxy Buds, wired ...
     validations:
       required: true
   - type: input

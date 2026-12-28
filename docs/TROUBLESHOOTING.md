@@ -25,14 +25,14 @@ tccutil reset AudioCapture np.com.sushanshakya.spatiality
 ## Control Center shows no modes
 
 - Something has to play first. The menu goes away 30 seconds after the sound stops.
-- Your headphones may not support it. The tiles in the panel work anyway.
+- The menu needs AirPods or Beats that support it. With other headphones, use Off and Fixed in the panel.
 - After a macOS update this part can break. Please [open an issue](https://github.com/sushanshakya77/spatiality/issues/new/choose) with your macOS version.
 
 ## Head Tracked does not follow my head
 
 - Allow Spatiality in **System Settings > Privacy & Security > Motion & Fitness**.
 - Look straight ahead and choose **••• > Recenter Head Tracking**.
-- The headphones need motion sensors.
+- Head tracking needs AirPods or Beats that support it. With other headphones you hear Fixed, and the panel says so.
 
 ## I hear an echo or everything twice
 

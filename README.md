@@ -31,6 +31,18 @@
   </picture>
 </p>
 
+## Why
+
+macOS plays spatial audio on AirPods in Music, TV, Safari, Podcasts and QuickTime Player. The Spotify app, Chrome, Firefox and many others bring their own player and stay in plain stereo. spatiality. takes that stereo and turns it into spatial audio.
+
+| On a Mac with | You get |
+|---|---|
+| AirPods or Beats that support it | Off, Fixed and Head Tracked, in the panel and in Control Center |
+| Other headphones | Off and Fixed, in the panel |
+| Speakers | Your sound, unchanged |
+
+It is a Mac app. It does not run on an iPhone, iPad, PC or Intel Mac.
+
 ## What it does
 
 - **Almost any Mac app.** Turns the ordinary stereo of Spotify, YouTube in Chrome and other music apps, browsers and players into spatial audio on your headphones.
@@ -38,7 +50,7 @@
 - **Off, Fixed or Head Tracked.** Choose it in the menu bar panel. The mode also appears under Sound in Control Center, and both places stay in step.
 - **A switch for each app.** Turn single apps off. Calls, audio production apps and apps that already play spatial audio are left alone by themselves.
 - **Short delay.** Videos stay in sync.
-- **Out of the way.** On speakers it does nothing, and when nothing plays it lets go of your headphones.
+- **Out of the way.** On the speakers of your Mac or display it does nothing, and when nothing plays it lets go of your headphones.
 
 ## Install
 
@@ -70,7 +82,7 @@ macOS asks for two permissions:
 - A Mac with Apple silicon (M1 or later) and macOS 26 or later
 - Any headphones for Off and Fixed. Head tracking and the Control Center menu need AirPods or Beats that support them
 
-Tested on macOS 27.0 with AirPods Pro. Reports about other headphones and macOS versions are very welcome.
+Tested on macOS 27.0 with AirPods Pro. Other headphones should work but have not been tried yet, so reports about them and about other macOS versions are very welcome.
 
 ## How to use it
 

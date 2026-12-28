@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The panel says so when your headphones have no head tracking and you hear Fixed instead
+- Clearer texts about what the app is for: apps that play in plain stereo on a Mac, even with AirPods
+
 ## 1.0.0 - 2026-12-28
 
 The first public release.
