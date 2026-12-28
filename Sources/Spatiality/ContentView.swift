@@ -6,34 +6,45 @@ import SwiftUI
 
 struct ContentView: View {
     @ObservedObject var model: AppModel
+    @State private var showsOtherApps = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var snapshot: Snapshot { model.snapshot }
+    private var isAvailable: Bool { snapshot.status != .off && snapshot.status != .noHeadphones }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             header
             notice
-            mode
+            if snapshot.status == .noHeadphones { connectHint }
+            modes
             apps
-            footer
         }
-        .frame(width: 288, alignment: .leading)
+        .frame(width: 300, alignment: .leading)
         .padding(16)
     }
+
+    // MARK: Header
 
     private var header: some View {
         HStack(spacing: 10) {
             Image(nsImage: NSApp.applicationIconImage)
                 .resizable()
-                .frame(width: 36, height: 36)
+                .frame(width: 38, height: 38)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text("Spatiality").font(.headline)
-                Text(statusText).font(.subheadline).foregroundStyle(.secondary)
+                Text(statusText)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .contentTransition(.opacity)
             }
-            Spacer()
+            Spacer(minLength: 4)
+            more
             Toggle("Spatiality", isOn: $model.settings.isOn)
                 .toggleStyle(.switch)
+                .controlSize(.small)
                 .labelsHidden()
         }
     }
@@ -41,12 +52,26 @@ struct ContentView: View {
     private var statusText: String {
         switch snapshot.status {
         case .off: "Off"
-        case .noHeadphones: "Connect your headphones"
-        case .ready: "Ready. Play something in any app"
-        case .active: snapshot.mode == .off ? "Playing in stereo" : "Playing on \(snapshot.outputName)"
+        case .noHeadphones, .active: snapshot.outputName
+        case .ready: "Ready to play"
         case .needsPermission: "Permission needed"
-        case .failed: "Not working, trying again"
+        case .failed: "Trying again"
         }
+    }
+
+    private var more: some View {
+        Menu {
+            Button("Recenter Head Tracking") { model.pipeline.recenter() }.disabled(!snapshot.headTracked)
+            Toggle("Open at Login", isOn: Binding(get: { model.opensAtLogin }, set: { model.opensAtLogin = $0 }))
+            Divider()
+            Button("Quit Spatiality") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
+        } label: {
+            Label("More", systemImage: "ellipsis").labelStyle(.iconOnly)
+        }
+        .menuIndicator(.hidden)
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .fixedSize()
     }
 
     @ViewBuilder private var notice: some View {
@@ -57,78 +82,127 @@ struct ContentView: View {
         case .failed(let reason):
             Notice(text: reason)
         default:
-            EmptyView()
+            if let error = model.loginItemError { Notice(text: error) }
         }
     }
 
-    private var mode: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if snapshot.hasMenu {
-                HStack {
-                    Label(snapshot.mode.name, systemImage: snapshot.mode.symbol).font(.body.weight(.medium))
-                    Spacer()
-                    if snapshot.headTracked { Button("Recenter") { model.pipeline.recenter() }.buttonStyle(.glass) }
-                }
-            } else {
-                GlassEffectContainer(spacing: 8) {
-                    HStack(spacing: 8) { ForEach(SpatialMode.allCases, content: modeTile) }
-                }
+    private var connectHint: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Connect AirPods or other headphones").font(.body.weight(.medium))
+                Text("Until then, every app plays in stereo.").font(.subheadline).foregroundStyle(.secondary)
             }
-            if let modeDetail { Text(modeDetail).font(.caption).foregroundStyle(.secondary) }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Image(systemName: "airpods.pro")
+                .font(.system(size: 46))
+                .foregroundStyle(.quaternary)
+                .accessibilityHidden(true)
         }
+    }
+
+    // MARK: Modes
+
+    private var modes: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                SectionTitle("Spatial Audio")
+                Spacer()
+                if snapshot.status == .noHeadphones { Text("Not Available").font(.subheadline).foregroundStyle(.secondary) }
+            }
+            GlassEffectContainer(spacing: 8) {
+                HStack(spacing: 8) { ForEach(SpatialMode.allCases, content: modeTile) }
+            }
+            .disabled(!isAvailable)
+            .opacity(isAvailable ? 1 : 0.45)
+            if let modeDetail {
+                Text(modeDetail).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .animation(.snappy(duration: 0.25), value: snapshot.mode)
+        .animation(.snappy(duration: 0.25), value: isAvailable)
+    }
+
+    private var modeDetail: String? {
+        if snapshot.mode == .headTracked && snapshot.headTrackingDenied { return "Allow head tracking under Privacy, Motion & Fitness." }
+        return nil
     }
 
     private func modeTile(_ mode: SpatialMode) -> some View {
-        let isSelected = model.settings.mode == mode
-        return Button { model.settings.mode = mode } label: {
+        let isSelected = isAvailable && snapshot.mode == mode
+        return Button { model.choose(mode) } label: {
             VStack(spacing: 6) {
-                Image(systemName: mode.symbol).font(.title2).frame(height: 24)
+                Image(systemName: mode.symbol)
+                    .font(.title2)
+                    .frame(height: 26)
+                    .symbolEffect(.variableColor.iterative, isActive: isSelected && mode != .off && snapshot.status == .active && !reduceMotion)
                 Text(mode.name).font(.caption.weight(.medium))
             }
             .foregroundStyle(isSelected ? .white : .primary)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
-            .contentShape(.rect(cornerRadius: 16))
+            .padding(.vertical, 11)
+            .contentShape(.rect(cornerRadius: 18))
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.tint(isSelected ? .accentColor : nil).interactive(), in: .rect(cornerRadius: 16))
+        .glassEffect(.regular.tint(isSelected ? .accentColor : nil).interactive(isAvailable), in: .rect(cornerRadius: 18))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    private var modeDetail: String? {
-        if snapshot.mode == .headTracked && snapshot.headTrackingDenied { return "Allow head tracking under Privacy, Motion & Fitness" }
-        return snapshot.hasMenu ? "Change it in Control Center while something plays" : nil
-    }
+    // MARK: Apps
 
+    private var playing: [AudioApp] { snapshot.apps.filter(\.isPlaying) }
+    private var others: [AudioApp] { snapshot.apps.filter { !$0.isPlaying } }
+
+    /// The switches stay usable without headphones. They count as soon as some are connected.
     @ViewBuilder private var apps: some View {
-        if snapshot.apps.isEmpty {
-            Text("Apps appear here once they play something").font(.caption).foregroundStyle(.secondary)
-        } else {
-            ScrollView {
-                VStack(spacing: 12) {
-                    ForEach(snapshot.apps) { AppRow(app: $0, model: model) }
-                }
+        if !playing.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionTitle("Playing")
+                rows(playing)
             }
-            .frame(height: min(CGFloat(snapshot.apps.count) * 44 - 12, 240))
+        }
+        if !others.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Button { showsOtherApps.toggle() } label: {
+                    HStack {
+                        SectionTitle("Other Apps")
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .rotationEffect(.degrees(showsOtherApps ? 90 : 0))
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityValue(showsOtherApps ? "Expanded" : "Collapsed")
+                if showsOtherApps { rows(others) }
+            }
         }
     }
 
-    private var footer: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Toggle("Open at login", isOn: Binding(get: { model.opensAtLogin }, set: { model.opensAtLogin = $0 }))
-                Spacer()
-                Button("Quit") { NSApplication.shared.terminate(nil) }.buttonStyle(.glass).buttonBorderShape(.capsule).keyboardShortcut("q")
-            }
-            if let error = model.loginItemError {
-                Text(error).font(.caption).foregroundStyle(.red)
+    private func rows(_ apps: [AudioApp]) -> some View {
+        ScrollView {
+            VStack(spacing: 10) {
+                ForEach(apps) { AppRow(app: $0, isHeardSpatial: snapshot.status == .active && snapshot.mode != .off, model: model) }
             }
         }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(height: min(CGFloat(apps.count) * 42 - 10, 200))
     }
+}
+
+private struct SectionTitle: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View { Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary) }
 }
 
 private struct AppRow: View {
     let app: AudioApp
+    let isHeardSpatial: Bool
     @ObservedObject var model: AppModel
 
     var body: some View {
@@ -154,7 +228,7 @@ private struct AppRow: View {
     private var detail: String {
         switch app.treatment {
         case .leftAlone(let reason): reason.text
-        case .spatial: app.isPlaying ? "Spatial, in use" : "Spatial"
+        case .spatial: app.isPlaying && !isHeardSpatial ? "Stereo" : "Spatial Audio"
         }
     }
 }

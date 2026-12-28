@@ -29,12 +29,15 @@ import Testing
         return view
     }
 
-    @Test func theModeTilesOnlyShowWithoutTheMenu() throws {
-        var snapshot = Snapshot(status: .active, outputName: "AirPods Pro", mode: .fixed, hasMenu: true, apps: Self.apps)
-        let menu = try panel(snapshot, as: "menu").fittingSize
-        snapshot.hasMenu = false
-        let tiles = try panel(snapshot, as: "tiles").fittingSize
-        #expect(tiles.width == menu.width)
-        #expect(tiles.height > menu.height)
+    @Test func everyStateDraws() throws {
+        let states: [(String, Status, SpatialMode)] = [
+            ("fixed", .active, .fixed), ("off", .active, .off), ("unavailable", .noHeadphones, .headTracked),
+            ("permission", .needsPermission, .fixed), ("switched-off", .off, .fixed),
+        ]
+        for (name, status, mode) in states {
+            let view = try panel(Snapshot(status: status, outputName: "AirPods Pro", mode: mode, apps: Self.apps), as: name)
+            #expect(view.fittingSize.width == 332, "\(name)")
+            #expect(view.fittingSize.height > 200, "\(name)")
+        }
     }
 }

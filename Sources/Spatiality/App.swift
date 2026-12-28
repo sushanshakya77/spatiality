@@ -32,12 +32,14 @@ private struct MenuBarIcon: View {
 
     private static let active = image("MenuBarActive")
     private static let idle = image("MenuBarIdle")
+    private static let unavailable = dimmed(idle)
 
     var body: some View { icon.accessibilityLabel("Spatiality") }
 
     private var icon: Image {
         switch model.snapshot.status {
         case .needsPermission, .failed: Image(systemName: "exclamationmark.circle")
+        case .off, .noHeadphones: Image(nsImage: Self.unavailable)
         case .active where model.snapshot.mode != .off: Image(nsImage: Self.active)
         default: Image(nsImage: Self.idle)
         }
@@ -47,6 +49,16 @@ private struct MenuBarIcon: View {
         let image = Bundle.main.image(forResource: name) ?? NSImage()
         image.isTemplate = true
         return image
+    }
+
+    /// The menu bar ignores a view's opacity, so it has to be in the image.
+    private static func dimmed(_ image: NSImage) -> NSImage {
+        let dimmed = NSImage(size: image.size, flipped: false) {
+            image.draw(in: $0, from: .zero, operation: .sourceOver, fraction: 0.45)
+            return true
+        }
+        dimmed.isTemplate = true
+        return dimmed
     }
 }
 
@@ -74,6 +86,10 @@ final class AppModel: ObservableObject {
     convenience init(showing snapshot: Snapshot) {
         self.init(defaults: nil)
         self.snapshot = snapshot
+    }
+
+    func choose(_ mode: SpatialMode) {
+        if snapshot.hasMenu { pipeline.choose(mode) } else { settings.mode = mode }
     }
 
     func start() { pipeline.start(settings) }
