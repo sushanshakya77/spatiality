@@ -3,7 +3,7 @@ import Foundation
 import Testing
 
 @testable import SpatialCore
-@testable import SpotifySpatialAudio
+@testable import Spatiality
 
 // MARK: - Signals
 

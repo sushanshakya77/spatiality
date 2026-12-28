@@ -7,7 +7,7 @@ import SpatialCore
 import SwiftUI
 
 @main
-struct SpotifySpatialAudioApp: App {
+struct SpatialityApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
 
     var body: some Scene {
@@ -34,7 +34,7 @@ private struct MenuBarIcon: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
-        Image(systemName: symbol).accessibilityLabel("Spatial Audio")
+        Image(systemName: symbol).accessibilityLabel("Spatiality")
     }
 
     private var symbol: String {

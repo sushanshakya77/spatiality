@@ -29,7 +29,7 @@ final class CaptureSession {
         self.output = output
 
         description = CATapDescription(stereoMixdownOfProcesses: processes)
-        description.name = "Spatial Audio"
+        description.name = "Spatiality"
         description.isPrivate = true
         // Muting lasts only while this app reads the tap. If the app quits or crashes,
         // the other apps are audible again by themselves.
@@ -39,8 +39,8 @@ final class CaptureSession {
         var rate = output.sampleRate
         do {
             let composition: [String: Any] = [
-                kAudioAggregateDeviceNameKey: "Spatial Audio",
-                kAudioAggregateDeviceUIDKey: "SpatialAudio." + UUID().uuidString,
+                kAudioAggregateDeviceNameKey: "Spatiality",
+                kAudioAggregateDeviceUIDKey: "Spatiality." + UUID().uuidString,
                 kAudioAggregateDeviceMainSubDeviceKey: output.uid,
                 kAudioAggregateDeviceIsPrivateKey: true,
                 kAudioAggregateDeviceIsStackedKey: false,

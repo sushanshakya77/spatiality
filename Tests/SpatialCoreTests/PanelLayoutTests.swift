@@ -3,7 +3,7 @@ import SpatialCore
 import SwiftUI
 import Testing
 
-@testable import SpotifySpatialAudio
+@testable import Spatiality
 
 /// Draws the real panel offscreen and checks which parts of it move.
 @MainActor @Suite struct PanelLayoutTests {

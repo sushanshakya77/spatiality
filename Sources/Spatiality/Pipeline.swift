@@ -10,7 +10,7 @@ import CoreAudio
 import OSLog
 import SpatialCore
 
-let log = Logger(subsystem: "io.github.spotifyspatialaudio", category: "audio")
+let log = Logger(subsystem: "np.com.sushanshakya.spatiality", category: "audio")
 
 enum Status: Equatable {
     case off
@@ -36,7 +36,7 @@ struct Snapshot: Equatable {
 final class Pipeline {
     var onChange: ((Snapshot) -> Void)?
 
-    private let queue = DispatchQueue(label: "io.github.spotifyspatialaudio.control", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "np.com.sushanshakya.spatiality.control", qos: .userInitiated)
     private let head: HeadTracker
     private var settings = Settings()
     private let scanner = AudioAppScanner()

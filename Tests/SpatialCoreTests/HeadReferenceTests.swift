@@ -2,7 +2,7 @@ import CoreAudio
 import Foundation
 import Testing
 
-@testable import SpotifySpatialAudio
+@testable import Spatiality
 
 @Suite struct HeadReferenceTests {
     private let step = 0.02
@@ -48,7 +48,7 @@ import Testing
 
 @Suite struct SettingsTests {
     @Test func survivesSavingAndLoading() throws {
-        let name = "SpotifySpatialAudioTests"
+        let name = "SpatialityTests"
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
         #expect(Settings.load(from: defaults) == Settings())

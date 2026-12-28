@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 @testable import SpatialCore
-@testable import SpotifySpatialAudio
+@testable import Spatiality
 
 private let most = SSA_NIGHT_MOST
 

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SpotifySpatialAudio
+@testable import Spatiality
 
 @Suite struct AudioAppsTests {
     private func decide(_ id: String, _ choice: Bool? = nil, mic: Bool = false, elsewhere: Bool = false) -> Treatment {

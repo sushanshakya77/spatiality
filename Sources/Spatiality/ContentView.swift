@@ -58,7 +58,7 @@ struct ContentView: View {
     private var header: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Spatial Audio").font(.headline)
+                Text("Spatiality").font(.headline)
                 Text(statusText).font(.subheadline).foregroundStyle(.secondary)
             }
             Spacer()
@@ -81,7 +81,7 @@ struct ContentView: View {
     @ViewBuilder private var notice: some View {
         switch snapshot.status {
         case .needsPermission:
-            Notice(text: "macOS does not let this app hear other apps yet. Allow Spatial Audio under System Audio Recording Only. Everything plays normally until then.",
+            Notice(text: "macOS does not let this app hear other apps yet. Allow Spatiality under System Audio Recording Only. Everything plays normally until then.",
                    button: "Open Privacy Settings", action: model.openPrivacySettings)
         case .failed(let reason):
             Notice(text: reason)

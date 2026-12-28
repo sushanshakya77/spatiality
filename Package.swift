@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "SpotifySpatialAudio",
+    name: "Spatiality",
     platforms: [.macOS("14.4")],
     targets: [
         // Real-time audio code. Plain C: no allocation, locks or ARC on the audio thread.
@@ -16,7 +16,7 @@ let package = Package(
                 .linkedFramework("CoreFoundation"),
             ]
         ),
-        .executableTarget(name: "SpotifySpatialAudio", dependencies: ["SpatialCore"]),
-        .testTarget(name: "SpatialCoreTests", dependencies: ["SpatialCore", "SpotifySpatialAudio"]),
+        .executableTarget(name: "Spatiality", dependencies: ["SpatialCore"]),
+        .testTarget(name: "SpatialCoreTests", dependencies: ["SpatialCore", "Spatiality"]),
     ]
 )
