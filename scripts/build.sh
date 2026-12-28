@@ -1,7 +1,8 @@
 #!/bin/bash
+# Changed for Spatiality by sushanshakya77, 2026. See NOTICE.
 # Builds build/Spatiality.app. "install" also replaces the copy in /Applications and opens it.
-# Signs with the first Apple Development certificate that still works, or with SIGN_IDENTITY if set. Without a
-# certificate macOS asks for the audio permission again after each changed build.
+# Signs with SIGN_IDENTITY if set, else the certificate from make-certificate.sh, else the first Apple Development
+# certificate that still works. Without any, macOS asks for the audio permission again after each changed build.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -23,12 +24,13 @@ find_identity() {
     done
     echo "No working certificate found, signing without one" >&2
 }
-identity="${SIGN_IDENTITY:-$(find_identity)}"
+sign() { /usr/bin/codesign --force --timestamp=none --identifier "$id" "$@" "$app"; }
 
 # macOS picks the design by the SDK version in the binary. Swift packages record the minimum macOS there.
 swift build -c release --product Spatiality -Xlinker -platform_version -Xlinker macos -Xlinker 26.0 -Xlinker "$(xcrun --show-sdk-version)"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" build
 cp "$(swift build -c release --show-bin-path)/Spatiality" "$app/Contents/MacOS/Spatiality"
+strip -Sx "$app/Contents/MacOS/Spatiality" # debug information holds the home folder of whoever builds it
 cp Resources/Info.plist "$app/Contents/Info.plist"
 
 cp Resources/MenuBar*.svg "$app/Contents/Resources/"
@@ -38,7 +40,16 @@ xcrun actool Resources/AppIcon.icon --compile "$app/Contents/Resources" --app-ic
 [[ -f "$app/Contents/Resources/Assets.car" ]] || { cat "$work/actool.log" >&2; exit 1; } # actool exits 0 even when it fails
 
 xattr -cr "$app"
-/usr/bin/codesign --force --timestamp=none --sign "${identity:--}" --identifier "$id" "$app"
+store="${SIGN_STORE:-$HOME/Library/Application Support/Spatiality Signing}"
+if [[ -n "${SIGN_IDENTITY:-}" ]]; then
+    sign --sign "$SIGN_IDENTITY"
+elif [[ -e "$store/signing.keychain-db" ]]; then
+    security unlock-keychain -p "$(cat "$store/password")" "$store/signing.keychain-db"
+    sign --keychain "$store/signing.keychain-db" --sign "$(cat "$store/identity")"
+else
+    identity="$(find_identity)"
+    sign --sign "${identity:--}"
+fi
 rm -rf "$final"
 ditto --norsrc --noextattr "$app" "$final"
 echo "Built $final"
