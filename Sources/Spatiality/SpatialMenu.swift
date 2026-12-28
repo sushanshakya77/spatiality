@@ -22,8 +22,7 @@ enum SpatialMode: String, Codable, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .off: "person.fill"
-        case .fixed: "person.spatialaudio.fill"
-        case .headTracked: "person.spatialaudio.3d.fill"
+        case .fixed, .headTracked: "person.spatialaudio.fill"
         }
     }
 }

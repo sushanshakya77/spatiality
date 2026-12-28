@@ -136,6 +136,8 @@ struct ContentView: View {
             VStack(spacing: 6) {
                 Image(systemName: mode.symbol)
                     .font(.title2)
+                    // Head Tracked is Fixed seen from the side. The anchor keeps the shoulders level.
+                    .rotation3DEffect(.degrees(mode == .headTracked ? -37 : 0), axis: (0, 1, 0), anchor: UnitPoint(x: 0.5, y: 0.92), perspective: 0.7)
                     .frame(height: 26)
                     .symbolEffect(.variableColor.iterative, isActive: isSelected && mode != .off && snapshot.status == .active && !reduceMotion)
                 Text(mode.name).font(.caption.weight(.medium))
