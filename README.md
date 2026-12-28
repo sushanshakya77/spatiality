@@ -8,6 +8,7 @@
 </p>
 
 <p align="center">
+  <a href="https://spatiality.sushanshakya.com.np">Website</a> ·
   <a href="#install">Install</a> ·
   <a href="#how-to-use-it">How to use it</a> ·
   <a href="#privacy">Privacy</a> ·
