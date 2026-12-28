@@ -27,7 +27,7 @@ struct Snapshot: Equatable {
     var status = Status.off
     var outputName = ""
     var mode = SpatialMode.headTracked
-    /// Control Center offers the modes, so the panel only shows the choice.
+    /// Control Center offers the modes too, so macOS stores the choice.
     var hasMenu = false
     var headTracked = false
     var headTrackingDenied = false
@@ -91,6 +91,13 @@ final class Pipeline {
             if new.apps != old.apps { updateApps() }
             updateMode()
             publish(snapshot.status)
+        }
+    }
+
+    func choose(_ mode: SpatialMode) {
+        queue.async { [self] in
+            menu?.choose(mode)
+            modeChosen()
         }
     }
 
