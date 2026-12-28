@@ -1,16 +1,125 @@
-# Spatiality
+<p align="center"><img src="docs/images/icon.png" width="128" alt="spatiality. icon: an S made of two ears, each with a dot of sound"></p>
 
-Spatial audio for Spotify, YouTube and other Mac apps on AirPods, controlled from the Off, Fixed and Head Tracked menu in Control Center.
+<h1 align="center">spatiality.</h1>
 
-For personal use. The Control Center part relies on undocumented macOS properties that an update can break.
+<p align="center">
+  Spatial audio for Spotify, YouTube and almost any other Mac app.<br>
+  Off, Fixed or Head Tracked, from the menu bar or Control Center.
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#how-to-use-it">How to use it</a> ·
+  <a href="#privacy">Privacy</a> ·
+  <a href="docs/TROUBLESHOOTING.md">Troubleshooting</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/sushanshakya77/spatiality/releases"><img src="https://img.shields.io/github/v/release/sushanshakya77/spatiality?label=release&color=0E4A56" alt="Latest release"></a>
+  <a href="https://github.com/sushanshakya77/spatiality/releases"><img src="https://img.shields.io/github/downloads/sushanshakya77/spatiality/total?color=0E4A56" alt="Downloads"></a>
+  <a href="https://github.com/sushanshakya77/spatiality/actions/workflows/ci.yml"><img src="https://github.com/sushanshakya77/spatiality/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="#requirements"><img src="https://img.shields.io/badge/macOS-26%2B%20Apple%20silicon-black" alt="macOS 26 or later on Apple silicon"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-Apache--2.0-FF6A3D" alt="Apache License 2.0"></a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-dark.png">
+    <img src="docs/images/panel-light.png" width="404" alt="The menu bar panel with the tiles Off, Fixed and Head Tracked, and Spotify playing as spatial audio">
+  </picture>
+</p>
+
+## What it does
+
+- **Any app.** Turns ordinary stereo from music apps, browsers and players into spatial audio on your headphones.
+- **Head tracking.** The sound stays in place when you turn your head.
+- **Control Center included.** The mode also appears under Sound in Control Center, and both places stay in step.
+- **A switch for each app.** Turn single apps off. Calls, audio production apps and apps that already play spatial audio are left alone by themselves.
+- **Short delay.** Videos stay in sync.
+- **Out of the way.** On speakers it does nothing, and when nothing plays it lets go of your headphones.
+
+## Install
+
+### Homebrew
 
 ```sh
-./scripts/build.sh install
-./scripts/test.sh
+brew install --cask sushanshakya77/tap/spatiality
 ```
 
-Needs macOS 26 or later and Xcode or the Command Line Tools.
+The cask removes the mark that macOS puts on downloads, so the app opens without the warning described below. If you would rather see that warning, use the disk image.
+
+### Disk image
+
+1. Download [Spatiality.dmg](https://github.com/sushanshakya77/spatiality/releases/latest/download/Spatiality.dmg) and drag the app to Applications.
+2. Open it. macOS says it could not verify the app. Click **Done**.
+3. Open **System Settings > Privacy & Security**, scroll down and click **Open Anyway** next to Spatiality.
+
+You do this once. macOS warns because the app is not notarized, which needs a paid Apple developer account. Every release comes with a SHA-256 checksum, and you can [build it yourself](#build-from-source).
+
+### First start
+
+macOS asks for two permissions:
+
+- **System audio recording**, to receive the sound of other apps. Without it, everything keeps playing normally.
+- **Motion**, only for Head Tracked.
+
+## Requirements
+
+- A Mac with Apple silicon and macOS 26 or later
+- Headphones. Head tracking and the Control Center menu need AirPods or Beats that support them
+
+Tested on macOS 27.0 with AirPods Pro. Reports about other headphones and macOS versions are very welcome.
+
+## How to use it
+
+Click the **S** in the menu bar and choose a tile:
+
+| Mode | Sound |
+|---|---|
+| **Off** | The original stereo |
+| **Fixed** | Around you, and moves with your head |
+| **Head Tracked** | Around you, and stays in place when you turn |
+
+You can choose the same modes in Control Center under Sound while something plays. Recenter, Open at Login and Quit are in the **•••** menu.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/unavailable-dark.png">
+    <img src="docs/images/unavailable-light.png" width="404" alt="The panel on speakers: it asks for headphones and shows the tiles as not available">
+  </picture>
+</p>
+
+## Privacy
+
+The sound is processed on your Mac while it plays. Nothing is recorded or stored, and the app has no network code, no account and no analytics.
+
+## Good to know
+
+- The Control Center menu uses **undocumented macOS features**. A macOS update can break it. The tiles in the panel should then still work.
+- It makes spatial audio from stereo. It does not unlock Dolby Atmos in apps that lack it.
+- Do not run it together with a similar app. Both would process the same sound.
+- There are no automatic updates. Use `brew upgrade`, or watch the releases of this repository.
+
+## Build from source
+
+You need Xcode 26 or later.
+
+```sh
+git clone https://github.com/sushanshakya77/spatiality.git
+cd spatiality
+./scripts/test.sh
+./scripts/build.sh install
+```
+
+`install` puts the app in Applications and opens it. Without it, the app is in `build/`. No Apple developer account is needed. [CONTRIBUTING.md](CONTRIBUTING.md) has the details.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems [in private](SECURITY.md).
 
 ## License
 
-Licensed under the [Apache License 2.0](LICENSE.md). See [NOTICE](NOTICE).
+[Apache License 2.0](LICENSE.md). [NOTICE](NOTICE) lists what was changed.
+
+spatiality. is an independent project, not affiliated with or endorsed by Apple, Spotify or Google. AirPods, Beats, Mac and macOS are trademarks of Apple Inc.
