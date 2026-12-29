@@ -1,7 +1,7 @@
 //
 //  SpatialMenu.swift
 //
-//  The Off, Fixed and Head Tracked menu in Control Center. It rests on undocumented properties
+//  The Off, Fixed and Head Tracked menu in Control Center. It rests on unpublished properties
 //  of the headphones, seen on macOS 27.0.
 //
 

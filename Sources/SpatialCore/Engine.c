@@ -70,7 +70,7 @@ static OSStatus set_property(AudioUnit u, AudioUnitPropertyID id, AudioUnitScope
 
 // macOS renders its own spatial audio with this same mixer plus a tuning file: the angles of
 // the virtual speakers, a measured room and tone shaping. The file is read from the system at
-// run time. Its place is not documented, so everything has to work without it.
+// run time. Its place can change, so everything has to work without it.
 static bool load_apple_tuning(AudioUnit unit) {
     CFURLRef url = CFURLCreateWithFileSystemPath(NULL,
         CFSTR("/System/Library/Audio/Tunings/Generic/AU/aumx-3dem-appl-headphone-general-stereo.aupreset"),

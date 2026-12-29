@@ -109,7 +109,7 @@ The sound is processed on your Mac while it plays. Nothing is recorded or stored
 
 ## Good to know
 
-- The Control Center menu uses **undocumented macOS features**. A macOS update can break it. The tiles in the panel should then still work.
+- A macOS update can break the Control Center menu. The tiles in the panel should then still work.
 - It makes spatial audio from stereo. It does not unlock Dolby Atmos in apps that lack it.
 - Do not run it together with a similar app. Both would process the same sound.
 - There are no automatic updates. Use `brew upgrade`, or watch the releases of this repository.
